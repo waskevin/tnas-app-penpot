@@ -1,0 +1,9 @@
+services:
+  penpot:
+    image: 
+webarenapro/penpot
+:
+path-fix-20261004
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai

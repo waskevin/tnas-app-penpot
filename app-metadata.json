@@ -1,0 +1,13 @@
+{
+  "name": "penpot",
+  "source": "https://penpot.app/",
+  "docker_image": "webarenapro/penpot:path-fix-20261004",
+  "version": "path-fix-20261004",
+  "repository": "https://github.com/waskevin/tnas-app-penpot",
+  "architectures": [
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "description": "penpot container application prepared for TerraMaster TOS",
+  "submission_status": "not_submitted"
+}
