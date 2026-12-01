@@ -1,6 +1,6 @@
 # penpot for TerraMaster TOS
 
-penpot  是面向 TerraMaster TOS 的应用说明与部署文档。
+Penpot 是面向产品团队的开源协作设计与原型工具，支持界面设计、原型和设计系统协作。
 
 ## 应用简介
 
