@@ -8,5 +8,5 @@
     "linux/amd64",
     "linux/arm64"
   ],
-  "description": "penpot container application prepared for TerraMaster TOS"
+  "description": "Open-source collaborative design, prototyping and design-system platform for TerraMaster TOS"
 }
