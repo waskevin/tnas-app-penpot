@@ -1,6 +1,79 @@
 services:
-  penpot:
-    image: webarenapro/penpot:path-fix-20261004
+  penpot-frontend:
+    image: penpotapp/frontend:2.18
     restart: unless-stopped
     environment:
+      PENPOT_PUBLIC_URI: http://localhost:10158
+      PENPOT_BACKEND_URI: http://penpot-backend:6060
+      PENPOT_FLAGS: enable-login disable-email-verification
       TZ: Asia/Shanghai
+    ports:
+      - "10158:8080"
+    depends_on:
+      penpot-backend:
+        condition: service_started
+    networks: [penpot]
+  penpot-backend:
+    image: penpotapp/backend:2.18
+    restart: unless-stopped
+    environment:
+      PENPOT_PUBLIC_URI: http://localhost:10158
+      PENPOT_DATABASE_URI: postgresql://penpot:${POSTGRES_PASSWORD:-penpot-local-change-me}@penpot-postgres:5432/penpot
+      PENPOT_REDIS_URI: redis://penpot-valkey/0
+      PENPOT_SECRET_KEY: ${PENPOT_SECRET_KEY:-penpot-local-change-me}
+      PENPOT_FLAGS: enable-login disable-email-verification
+      PENPOT_HTTP_SERVER_PORT: "6060"
+      TZ: Asia/Shanghai
+    volumes:
+      - penpot_assets:/opt/data/assets
+    depends_on:
+      penpot-postgres:
+        condition: service_healthy
+      penpot-valkey:
+        condition: service_healthy
+    networks: [penpot]
+  penpot-exporter:
+    image: penpotapp/exporter:2.18
+    restart: unless-stopped
+    environment:
+      PENPOT_PUBLIC_URI: http://localhost:10158
+      PENPOT_SECRET_KEY: ${PENPOT_SECRET_KEY:-penpot-local-change-me}
+      PENPOT_REDIS_URI: redis://penpot-valkey/0
+      PENPOT_INTERNAL_URI: http://penpot-frontend:8080
+      TZ: Asia/Shanghai
+    depends_on:
+      penpot-valkey:
+        condition: service_healthy
+    networks: [penpot]
+  penpot-postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: penpot
+      POSTGRES_USER: penpot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-penpot-local-change-me}
+    volumes:
+      - penpot_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U penpot -d penpot"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+    networks: [penpot]
+  penpot-valkey:
+    image: valkey/valkey:8.1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+    networks: [penpot]
+
+volumes:
+  penpot_assets:
+  penpot_postgres:
+
+networks:
+  penpot:
+
